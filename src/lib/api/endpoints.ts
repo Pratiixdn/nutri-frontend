@@ -103,7 +103,7 @@ function toProfile(w: z.infer<typeof wireProfile>): s.Profile {
           dailyActivity: ACT_IN[level] ?? "moderate",
           workoutMinutes: nn(p.workout_duration_minutes) ?? 0,
           workoutIntensity: ss(p.workout_intensity) ?? "moderate",
-          resistanceDaysPerWeek: nn(p.training_frequency) ?? 0,
+          resistanceDaysPerWeek: Math.min(7, nn(p.training_frequency) ?? 0),
           cardioDaysPerWeek: 0,
         }
       : null,
@@ -143,7 +143,7 @@ export const profileApi = {
       activity_level: patch.activity ? ACT_OUT[patch.activity.dailyActivity] : undefined,
       workout_duration_minutes: patch.activity?.workoutMinutes,
       workout_intensity: patch.activity?.workoutIntensity,
-      training_frequency: patch.activity ? patch.activity.resistanceDaysPerWeek + patch.activity.cardioDaysPerWeek : undefined,
+      training_frequency: patch.activity ? Math.min(7, patch.activity.resistanceDaysPerWeek + patch.activity.cardioDaysPerWeek) : undefined,
     });
     const prefs = clean({
       dietary_preferences: patch.dietaryPreferences,
@@ -169,7 +169,7 @@ const planInput = (p: s.OnboardingPayload) => ({
   sex_for_calculations: p.sex,
   height_cm: p.heightCm,
   activity_level: ACT_OUT[p.activity.dailyActivity],
-  training_frequency: p.activity.resistanceDaysPerWeek + p.activity.cardioDaysPerWeek,
+ training_frequency: Math.min(7, p.activity.resistanceDaysPerWeek + p.activity.cardioDaysPerWeek),
   workout_duration_minutes: p.activity.workoutMinutes,
   workout_intensity: p.activity.workoutIntensity,
 });
