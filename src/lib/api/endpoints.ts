@@ -208,6 +208,9 @@ export const calculationsApi = {
     const macros = (plan.macros ?? {}) as Row;
     const safety = (plan.safety ?? {}) as Row;
     const weekly = nn(plan.expected_weekly_change_kg);
+    if (nn(plan.target_calories_kcal) == null || nn(macros.protein_g) == null) {
+      throw new Error(arr(safety.messages)[0] ?? `No calorie plan available (status: ${ss(plan.status) ?? "unknown"}).`);
+    }
     return s.calculationSchema.parse({
       bmi: nn(bmi.bmi),
       bmiCategory: ss(bmi.category),
