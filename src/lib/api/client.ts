@@ -185,7 +185,8 @@ export async function api<S extends z.ZodTypeAny>(path: string, opts: RequestOpt
     throw new ApiError(message ?? defaultStatusMessage(res.status), "http", res.status, code);
   }
 
-  const parsed = schema.safeParse(json);
+const body = json && typeof json === "object" && "data" in json ? (json as { data: unknown }).data : json;
+const parsed = schema.safeParse(body);
   if (!parsed.success) {
     if (process.env.NODE_ENV !== "production") console.error(`[api] ${method} ${path} response mismatch`, parsed.error.issues);
     throw new ApiError("The server sent an unexpected response. Please try again or contact support.", "contract", res.status);
